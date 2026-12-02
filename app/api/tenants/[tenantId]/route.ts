@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
-import Property from "@/models/property";
-import Room from "@/models/room";
 import Tenant from "@/models/tenant";
-import Rent from "@/models/rent";
 import connect from "@/config/db";
 
 interface ParamsProps {
@@ -12,10 +9,7 @@ interface ParamsProps {
   }>;
 }
 
-export async function GET(request: NextRequest, props: ParamsProps) {
-  const params = await props.params;
-  const { tenantId } = params;
-
+export async function GET(request: NextRequest) {
   const verified = decodeToken(request);
   if (!verified) {
     return NextResponse.json({ err: "Not Login" }, { status: 401 });

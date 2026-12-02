@@ -1,6 +1,5 @@
 "use client";
 import useAppStore from "@/stores/appStore";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LinkText from "../common/LinkText";
 
@@ -28,7 +27,7 @@ export default function Sidebar() {
   return (
     <aside className="w-1/4 p-2">
       <section className="shadow-lg min-h-screen p-2 rounded">
-        {DASHBOARD_MENUS.map((menu, index) => (
+        {DASHBOARD_MENUS.map((menu) => (
           <LinkText key={menu.tl} text={t(menu.tl)} href={menu.path} className={`sidebar-menu ${isSelected(menu.path) ? "active" : ""}`} />
         ))}
       </section>

@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
-import Property from "@/models/property";
-import Room from "@/models/room";
-import Tenant from "@/models/tenant";
 import Rent from "@/models/rent";
 import connect from "@/config/db";
 

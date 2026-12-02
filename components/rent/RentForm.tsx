@@ -19,7 +19,7 @@ const RENT_FIELDS = [
 
 export default function RentForm() {
   const {t} = useAppStore();
-  const { curRent, setCurRent, curTenant, handleRentSubmit, setShowRentForm } = usePropertyStore();
+  const { curRent, setCurRent, handleRentSubmit, setShowRentForm } = usePropertyStore();
 
   return (
     <FormBackdrop>

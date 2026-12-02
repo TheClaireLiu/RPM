@@ -11,20 +11,19 @@ export default function Rooms() {
   const {t} = useAppStore();
 
   const [allRooms, setRooms] = useState<Room[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const fetchRooms = async() => {
-    setLoading(true);
-    const {rooms, err} = await fetchData({url:'/api/rooms'});
-    setLoading(false);
-    if (err) {
-      showToast(err);
-    } else {
-      setRooms(rooms);
-    }
-  }
+  // Starts true because the effect below fetches on mount.
+  const [loading, setLoading] = useState(true);
 
   useEffect(()=>{
+    const fetchRooms = async() => {
+      const {rooms, err} = await fetchData({url:'/api/rooms'});
+      setLoading(false);
+      if (err) {
+        showToast(err);
+      } else {
+        setRooms(rooms);
+      }
+    }
     fetchRooms();
   },[]);
 

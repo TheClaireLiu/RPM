@@ -6,26 +6,26 @@ import { useState, useEffect} from 'react';
 
 const useFetchData = (opts:FetchDataProp) => {
 
-  const [loading, setLoading] = useState(false);
+  const {url, method, body} = opts;
+  // Starts true because the effect below fetches on mount.
+  const [loading, setLoading] = useState(true);
   const [data, setData] = useState({});
   const [err, setErr] = useState(null);
 
-  const fetchResponse = async () => {
-    setLoading(true);
-    try {
-      const { data, err } = await fetchData(opts);
-      if (data) {
-        setData(data);
-      } else {
-        setErr(err);
-      }
-    } catch (err) {}
-    setLoading(false);
-  }
-  
   useEffect(() => {
+    const fetchResponse = async () => {
+      try {
+        const { data, err } = await fetchData({url, method, body});
+        if (data) {
+          setData(data);
+        } else {
+          setErr(err);
+        }
+      } catch {}
+      setLoading(false);
+    }
     fetchResponse();
-  },[opts.url,opts.method,opts.body]);
+  },[url,method,body]);
 
   return {data,loading,err}
 }

@@ -1,51 +1,45 @@
 "use client";
 import { useState, useEffect, use } from "react";
-import Link from "next/link";
 import { fetchData } from "@/utils/http";
 import Input from "@/components/common/Input";
 import Button from "@/components/common/Button";
 import { showToast } from "@/components/common/Toast";
-import LoadingSection from "@/components/common/LoadingSection";
 import TenantList from "@/components/tenant/TenantList";
 import useAppStore from "@/stores/appStore";
 import LinkText from "@/components/common/LinkText";
 import FormBackdrop from "@/components/common/form/FormBackdrop";
 import { Tenant } from "@/types/tenant";
+import { Room } from "@/types/room";
+import { Property } from "@/types/property";
 
 export default function RoomPage(props: { params: Promise<{ roomId: string }> }) {
   const params = use(props.params);
   const {t} = useAppStore();
   const { roomId } = params;
-  const [loading, setLoading] = useState(false);
+  // Starts true because the effect below fetches on mount.
+  const [loading, setLoading] = useState(true);
   const [showTenantForm, setShowTenantForm] = useState(false);
-  const [tenants, setTenants] = useState<any[]>([]);
-  const [room, setRoom] = useState<any>({});
-  const [property, setProperty] = useState<any>({});
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [room, setRoom] = useState<Room>({});
+  const [property, setProperty] = useState<Partial<Property>>({});
 
-  const fetchTenants = async () => {
+  // Bumped by handlers to refetch the tenant list.
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const fetchTenants = () => {
     setLoading(true);
-    const { tenants, room, property, err } = await fetchData({
-      url: `/api/rooms/${roomId}/tenants`,
-    });
-    if (err) {
-      showToast(err);
-    } else {
-      setTenants(tenants);
-      setRoom(room);
-      setProperty(property);
-    }
-    setLoading(false);
+    setReloadKey((key) => key + 1);
   };
 
-  const [tenant, setTenant] = useState<any>({});
-  const tenantFields = [
+  const [tenant, setTenant] = useState<Tenant>({});
+  const tenantFields: { field: "name" | "deposit" | "startDate" | "endDate"; inputType: string; placeholder: string }[] = [
     { field: "name", inputType: "text", placeholder: "dashboard.Name" },
     { field: "deposit", inputType: "number", placeholder: "dashboard.Deposit" },
     { field: "startDate", inputType: "date", placeholder: "dashboard.StartDate" },
     { field: "endDate", inputType: "date", placeholder: "dashboard.EndDate" },
   ];
 
-  const handleTenantClick = (tenant:any) => {
+  const handleTenantClick = (tenant:Tenant) => {
     setTenant(tenant);
     setShowTenantForm(true);
   }
@@ -76,8 +70,21 @@ export default function RoomPage(props: { params: Promise<{ roomId: string }> })
   }
 
   useEffect(() => {
-    fetchTenants();
-  }, []);
+    const loadTenants = async () => {
+      const { tenants, room, property, err } = await fetchData({
+        url: `/api/rooms/${roomId}/tenants`,
+      });
+      if (err) {
+        showToast(err);
+      } else {
+        setTenants(tenants);
+        setRoom(room);
+        setProperty(property);
+      }
+      setLoading(false);
+    };
+    loadTenants();
+  }, [roomId, reloadKey]);
 
   return (
     <>

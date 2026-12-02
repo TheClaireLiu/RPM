@@ -1,6 +1,6 @@
 "use client";
 import { fetchData } from "@/utils/http";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { showToast } from "../common/Toast";
 import { EMPTY_PROPERTY, Property, PROPERTY_PTYPE_ARRAY } from "@/types/property";
 import usePropertyStore from "@/stores/propertyStore";
@@ -8,11 +8,10 @@ import Button from "@/components/common/Button";
 import Input from "@/components/common/Input";
 import SelectGroup from "../common/SelectGroup";
 import FormBackdrop from "../common/form/FormBackdrop";
-import FormTitle from "../common/form/FormTitle";
 import useAppStore from "@/stores/appStore";
 
 interface PropertyFormProps {
-  showPropertyForm: Function;
+  showPropertyForm: (show: boolean) => void;
   property: Property;
 }
 
@@ -25,7 +24,12 @@ export default function PropertyForm({
 
   const [curProperty, setCurProperty] = useState<Property>(property);
 
-  useEffect(() => setCurProperty(property), [property]);
+  // Reset the edited property when the `property` prop changes.
+  const [prevProperty, setPrevProperty] = useState(property);
+  if (property !== prevProperty) {
+    setPrevProperty(property);
+    setCurProperty(property);
+  }
 
   const handlePropertySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

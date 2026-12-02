@@ -1,25 +1,16 @@
 //login/forgot/reset/resetpassword/page.tsx
 "use client";
 
-import {useRouter} from 'next/navigation';
-import {useEffect, useState} from 'react';
+import {useRouter, useSearchParams} from 'next/navigation';
+import {useState} from 'react';
 
 export default function ResetPassword() {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(null);
+  const token = useSearchParams().get('token');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const queryToken = searchParams.get('token');
-    if (queryToken) {
-      setToken(queryToken);
-    } else {
-      setMessage('Invalid or missing token');
-    }
-  }, []);
+  const [submitMessage, setMessage] = useState('');
+  const message = submitMessage || (token ? '' : 'Invalid or missing token');
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,18 +40,14 @@ export default function ResetPassword() {
       let data;
       try {
         data = await response.json();
-      } catch (error: any) {
-        console.error('Error parsing JSON response:', error.message);
+      } catch (error) {
+        console.error('Error parsing JSON response:', error instanceof Error ? error.message : error);
         setMessage('An error occurred while processing your request.');
         return;
       }
       setMessage(`Error: ${data.error}`);
     }
   };
-
-  if (!token && !message) {
-    return <p>Loading...</p>;
-  }
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-cover bg-center"

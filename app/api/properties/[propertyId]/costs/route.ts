@@ -50,9 +50,7 @@ export async function POST(request: NextRequest, props:ParamsProps) {
   }
 }
 
-export async function PUT(request: NextRequest, props: ParamsProps) {
-  const params = await props.params;
-  const { propertyId } = params;
+export async function PUT(request: NextRequest) {
   const verified = decodeToken(request);
   if (!verified) {
     return NextResponse.json({ err: "Not Login" }, { status: 401 });

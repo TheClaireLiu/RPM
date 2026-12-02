@@ -2,7 +2,12 @@ const locales = [{"locale":"en-CA",tl:'EN'},{"locale":"zh-CN",tl:'中文'}];
 
 const defaultLocale = "en";
 
-const translates:{[key:string]:any} = {
+// Nested translation tree: leaves are strings, branches are sections like `home` or `dashboard`.
+export interface TranslationTree {
+  [key: string]: string | TranslationTree;
+}
+
+const translates:{[locale:string]:TranslationTree} = {
   'en-CA':{
     home:{
       Signup: 'Signup',

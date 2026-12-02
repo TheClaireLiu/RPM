@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     try {
       // 验证 token 并检查其有效期
       decoded = jwt.verify(token, JWT_SECRET) as { email: string };
-    } catch (error) {
+    } catch {
       return NextResponse.json({ message: 'Invalid or expired token' }, { status: 400 });
     }
 
@@ -49,8 +49,9 @@ export async function POST(req: Request) {
     await user.save();
 
     return NextResponse.json({ message: 'Password reset successfully' }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
     console.error(error);
-    return NextResponse.json({ message: error.message || 'Internal server error' }, { status: 500 });
+    const message = error instanceof Error ? error.message : '';
+    return NextResponse.json({ message: message || 'Internal server error' }, { status: 500 });
   }
 }

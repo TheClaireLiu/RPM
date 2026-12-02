@@ -1,6 +1,7 @@
 // import 'server-only'
+import type { TranslationTree } from '@/constants/locales';
  
-const dictionaries:any = {
+const dictionaries: Record<string, () => Promise<TranslationTree>> = {
   en: () => import('@/dictionaries/en.json').then((module) => module.default),
   zh: () => import('@/dictionaries/zh.json').then((module) => module.default),
 }

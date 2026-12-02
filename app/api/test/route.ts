@@ -1,8 +1,8 @@
 import Room from "@/models/room";
 import Property from "@/models/property";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const properties = await Property.find();
     const rooms = await Room.find({});

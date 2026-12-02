@@ -4,20 +4,21 @@ import LinkText from "@/components/common/LinkText";
 import LoadingSection from "@/components/common/LoadingSection";
 import { fetchData } from "@/utils/http";
 import { useEffect, useState } from "react";
+import { Tenant } from "@/types/tenant";
 
 export default function TenantsPage() {
-  const [loading, setLoading] = useState(false);
-  const [tenants, setTenants] = useState([]);
-  const fetchTenants = async () => {
-    setLoading(true);
-    const { tenants } = await fetchData({ url: `/api/tenants` });
-    if (tenants) {
-      setTenants(tenants);
-    }
-    setLoading(false);
-  };
+  // Starts true because the effect below fetches on mount.
+  const [loading, setLoading] = useState(true);
+  const [tenants, setTenants] = useState<Tenant[]>([]);
 
   useEffect(() => {
+    const fetchTenants = async () => {
+      const { tenants } = await fetchData({ url: `/api/tenants` });
+      if (tenants) {
+        setTenants(tenants);
+      }
+      setLoading(false);
+    };
     fetchTenants();
   }, []);
 
@@ -28,7 +29,7 @@ export default function TenantsPage() {
         <section className="card-container">
           {tenants.map(({ _id, name, deposit }) => (
             <article className="card" key={_id}>
-              <LinkText href={`/dashboard/tenants/${_id}`} text={name} />
+              <LinkText href={`/dashboard/tenants/${_id}`} text={name || ''} />
               <p>Deposit: {deposit}</p>
             </article>
           ))}

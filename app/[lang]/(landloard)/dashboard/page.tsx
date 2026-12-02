@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import Map from "@/components/common/Map";
 import RentCards from "@/components/dashboard/RentCards";
 
 export default function Dashboard() {

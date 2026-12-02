@@ -1,13 +1,10 @@
 // api/sendemail/route.ts
 
 import { NextResponse } from 'next/server';
-import { ServerClient } from 'postmark';
 import jwt from 'jsonwebtoken';
 import { sendEmail } from '@/lib/email';
 
-const client = new ServerClient(process.env.POSTMARK_SERVER_TOKEN || "");
 const JWT_SECRET = process.env.JWT_SECRET;
-const EMAIL_URL = process.env.POSTMARK_SENDER_EMAIL;
 
 export async function POST(req: Request) {
   try {
@@ -64,11 +61,13 @@ export async function POST(req: Request) {
       console.log('Sending email with Postmark...');
       sendEmail(emailContent);
       return NextResponse.json({ msg: 'The verification code has been sent to your email' }, { status: 200 });
-    } catch (error: any) {
-      console.error('Error sending email:', error.message, error.response);
+    } catch (error) {
+      const { message, response } = error as { message?: string; response?: unknown };
+      console.error('Error sending email:', message, response);
       return NextResponse.json({ error: 'Error sending email' }, { status: 500 });
     }
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Invalid request' }, { status: 400 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    return NextResponse.json({ error: message || 'Invalid request' }, { status: 400 });
   }
 }

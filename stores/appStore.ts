@@ -1,4 +1,4 @@
-import { showToast } from '@/components/common/Toast';import { translates } from '@/constants/locales';
+import { translates, TranslationTree } from '@/constants/locales';
 import { create } from 'zustand'
 
 interface AppState {
@@ -17,13 +17,13 @@ const useAppStore = create<AppState>((set, get) => ({
     const trans = translates[get().curLocale];
     const keyArray = key.split('.');
     
-    let result = trans;
+    let result: string | TranslationTree = trans;
 
-    keyArray.forEach(field => {
-      result = result[field];
-    });
+    for (const field of keyArray) {
+      result = (result as TranslationTree)[field];
+    }
 
-    return result;
+    return result as string;
   }
 }));
 

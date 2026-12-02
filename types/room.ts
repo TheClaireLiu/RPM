@@ -1,11 +1,12 @@
 import { Property } from "./property";
+import { Tenant } from "./tenant";
 
 export interface Room {
   _id?: string;
   name?: string;
   property?: Property;
   tp?:string;
-  tenant?:any;
+  tenant?:Tenant;
 }
 
 interface ROOM_TP_MAP_TYPE {
