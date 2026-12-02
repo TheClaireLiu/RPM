@@ -1,11 +1,4 @@
-import {
-  toast,
-  ToastContent,
-  ToastOptions,
-  Slide,
-  Id,
-  Bounce,
-} from "react-toastify";
+import { toast, Bounce } from "react-toastify";
 
 export const showToast = (content:string) => {
   toast(content, {

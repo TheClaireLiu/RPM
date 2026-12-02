@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 
 import { Inter } from "next/font/google";
@@ -16,13 +16,22 @@ import useAppStore from "@/stores/appStore";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export default function RootLayout({
-  children,
-  params:{lang}
-}: Readonly<{
-  children: React.ReactNode;
-  params:any
-}>) {
+export default function RootLayout(
+  props: Readonly<{
+    children: React.ReactNode;
+    params: Promise<{ lang: string }>
+  }>
+) {
+  const params = use(props.params);
+
+  const {
+    lang
+  } = params;
+
+  const {
+    children
+  } = props;
+
   const {setLocale, t, curLocale} = useAppStore();
   const {fetchUser} = useUserStore();
   useEffect(()=>{

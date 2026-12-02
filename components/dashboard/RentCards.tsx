@@ -17,25 +17,24 @@ export default function RentCards({ propertyId }: RentCardsProps) {
 
   const {fetchPropertyStats, rentStats,properties,rooms,tenants} = usePropertyStore();
 
-  const [loading, setLoading] = useState(false);
+  // Starts true because the effect below fetches on mount.
+  const [loading, setLoading] = useState(true);
 
   const [date, setDate] = useState("");
 
-  const fetchProperty = async (date:string) => {
-    setLoading(true);
-
-    await fetchPropertyStats({propertyId, selectDate:date});
-
-    setLoading(false);
-  };
-
   useEffect(() => {
-    fetchProperty(date);
-  }, [date]);
+    fetchPropertyStats({propertyId, selectDate:date}).then(() => setLoading(false));
+  }, [fetchPropertyStats, propertyId, date]);
+
+  const handleDateChange = (value: string) => {
+    if (value === date) return;
+    setLoading(true);
+    setDate(value);
+  };
 
   return (
     <>
-      <Input type="month" value={rentStats.date||''} placeholder={"Select a month"} onChange={(e)=>setDate(e.target.value)} />
+      <Input type="month" value={rentStats.date||''} placeholder={"Select a month"} onChange={(e)=>handleDateChange(e.target.value)} />
       <LoadingSection loading={loading}>
         <section className="card-container grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <article className="card">

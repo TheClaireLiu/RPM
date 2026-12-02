@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.5.4",
@@ -22,11 +22,11 @@
     "mongoose": "^8.24.11",
     "nanoid": "^3.3.8",
     "negotiator": "^0.6.3",
-    "next": "^14.2.21",
+    "next": "16.4.6",
     "next-swagger-doc": "^0.4.0",
     "postmark": "^4.0.5",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-map-gl": "^7.1.7",
     "react-toastify": "^10.0.5",
     "resend": "^4.0.0",
@@ -36,12 +36,26 @@
   "devDependencies": {
     "@types/negotiator": "^0.6.3",
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "brace-expansion@1": "^1.1.22",
+    "sucrase": {
+      "glob": "^14.0.7"
+    },
+    "js-beautify": {
+      "glob": "^14.0.7"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.10"
+    }
   }
 }

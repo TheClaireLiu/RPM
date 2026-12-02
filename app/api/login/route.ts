@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 
     await connect();
 
-    let existingUser = await User.findOne({ email:email.toLowerCase() });
+    const existingUser = await User.findOne({ email:email.toLowerCase() });
 
     if (!existingUser) {
       return NextResponse.json(

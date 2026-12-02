@@ -1,11 +1,8 @@
 "use client";
 
 import LoadingSection from "@/components/common/LoadingSection";
-import { showToast } from "@/components/common/Toast";
-import { fetchData } from "@/utils/http";
 import Button from "@/components/common/Button";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, use } from "react";
 import usePropertyStore from "@/stores/propertyStore";
 import RentForm from "@/components/rent/RentForm";
 import useAppStore from "@/stores/appStore";
@@ -13,18 +10,19 @@ import LinkText from "@/components/common/LinkText";
 
 
 
-export default function TenantPage({
-  params,
-}: {
-  params: { tenantId: string };
-}) {
+export default function TenantPage(
+  props: {
+    params: Promise<{ tenantId: string }>;
+  }
+) {
+  const params = use(props.params);
   const { tenantId } = params;
 
   const {t} = useAppStore();
 
   const {fetchRents, rents, setCurRent, curTenant, curRoom, curProperty, showRentForm, setShowRentForm, handleDeleteRent, setCurTenant} = usePropertyStore();
 
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
 
   useEffect(() => {
     setCurTenant({_id:tenantId});

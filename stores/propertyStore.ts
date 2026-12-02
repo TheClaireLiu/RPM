@@ -4,6 +4,8 @@ import { EMPTY_PROPERTY, Property } from '@/types/property';
 import { Rent } from '@/types/rent';
 import { Room } from '@/types/room';
 import { fetchData } from '@/utils/http';
+import { Tenant } from '@/types/tenant';
+import type { FormEvent } from 'react';
 import { create } from 'zustand'
 
 interface RentStats {
@@ -12,7 +14,12 @@ interface RentStats {
   pendingRents?:number;
   receivedRents?:number;
   totalCost?:number;
-  pendingRentTenants?: any[]
+  pendingRentTenants?: { tenant: Tenant; amount: number }[]
+}
+
+interface PropertyStatsQuery {
+  propertyId?: string;
+  selectDate?: string;
 }
 
 interface PropertyState {
@@ -22,23 +29,23 @@ interface PropertyState {
   rooms: Room[];
   curRoom: Room;
   setCurRoom:(room:Room)=>void;
-  tenants:any;
-  curTenant:any;
-  setCurTenant:(tenant:any)=>void;
-  fetchTenants:(roomId:string) => void;
+  tenants:Tenant[];
+  curTenant:Tenant;
+  setCurTenant:(tenant:Tenant)=>void;
+  fetchTenants:(roomId:string) => Promise<void>;
   rents:Rent[];
   propertiesFetched:boolean;
-  fetchProperties: () => void;
+  fetchProperties: () => Promise<void>;
   costs: Cost[],
-  fetchCosts: (propertyId:string) => void;
-  fetchRents:(tenantId:String) => void;
-  fetchPropertyStats: ({propertyId,date}:any) => void;
+  fetchCosts: (propertyId:string) => Promise<void>;
+  fetchRents:(tenantId:string | undefined) => Promise<void>;
+  fetchPropertyStats: (query:PropertyStatsQuery) => Promise<void>;
   curRent: Rent;
   setCurRent:(rent:Rent) => void;
-  showRentForm:Boolean;
+  showRentForm:boolean;
   setShowRentForm:()=>void;
-  handleRentSubmit:(param:any) => void;
-  handleDeleteRent: ({tenantId, rentId}:any)=> void;
+  handleRentSubmit:(e:FormEvent<HTMLFormElement>) => Promise<void>;
+  handleDeleteRent: (ids:{tenantId:string; rentId:string})=> Promise<void>;
 }
 
 const usePropertyStore = create<PropertyState>((set, get) => ({
@@ -52,7 +59,7 @@ const usePropertyStore = create<PropertyState>((set, get) => ({
   },
   tenants:[],
   curTenant:{},
-  setCurTenant:(tenant:any) => {
+  setCurTenant:(tenant:Tenant) => {
     set({curTenant:tenant});
   },
 
@@ -76,7 +83,7 @@ const usePropertyStore = create<PropertyState>((set, get) => ({
     }
   },
 
-  fetchPropertyStats: async ({propertyId, selectDate}:any) => {
+  fetchPropertyStats: async ({propertyId, selectDate}) => {
     const apiUrl = propertyId ? `/api/properties/${propertyId}?date=${selectDate||''}` : `/api/overview?date=${selectDate||''}`;
     const {properties,rooms,tenants,costs,totalRents,receivedRents,pendingRents,pendingRentTenants,totalCost,date} = await fetchData({
       url: apiUrl,
@@ -110,7 +117,7 @@ const usePropertyStore = create<PropertyState>((set, get) => ({
     }
     set({showRentForm:!curShowRentForm});
   },
-  fetchRents: async (tenantId:String) => {
+  fetchRents: async (tenantId) => {
     const { rents, tenant, room, property, err } = await fetchData({
       url: `/api/tenants/${tenantId}/rents`,
     });
@@ -121,7 +128,7 @@ const usePropertyStore = create<PropertyState>((set, get) => ({
     }
   },
 
-  handleRentSubmit: async (e:any) => {
+  handleRentSubmit: async (e) => {
     e.preventDefault();
     const method = get().curRent?._id ? "PUT" : "POST";
     const url = get().curRent?._id
@@ -137,7 +144,7 @@ const usePropertyStore = create<PropertyState>((set, get) => ({
     get().setShowRentForm();
   },
 
-  handleDeleteRent: async ({tenantId, rentId}:any) => {
+  handleDeleteRent: async ({tenantId, rentId}) => {
     const { msg, err } = await fetchData({
       url: `/api/rents/${rentId}`,
       method: "DELETE",

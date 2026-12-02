@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import PropertyForm from "@/components/property/propertyForm";
-import Link from "next/link";
 import LoadingSection from "@/components/common/LoadingSection";
 import usePropertyStore from "@/stores/propertyStore";
 import { EMPTY_PROPERTY, Property } from "@/types/property";
@@ -13,22 +12,17 @@ export default function PropertiesPage() {
   const {t} = useAppStore();
   const { properties, propertiesFetched, fetchProperties } = usePropertyStore();
   const [showPropertyForm, setShowPropertyForm] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const fetchPropertiesAsync = async () => {
-    setLoading(true);
-    await fetchProperties();
-    setLoading(false);
-  };
+  // Properties are cached in the store, so only show loading if they still need fetching.
+  const [loading, setLoading] = useState(!propertiesFetched);
 
   useEffect(() => {
     if (!propertiesFetched) {
-      fetchPropertiesAsync();
+      fetchProperties().then(() => setLoading(false));
     }
-  }, []);
+  }, [propertiesFetched, fetchProperties]);
 
   const [property, setProperty] = useState<Property>(EMPTY_PROPERTY);
-  const handlePropertyEdit = (property: any) => {
+  const handlePropertyEdit = (property: Property) => {
     setProperty(property);
     setShowPropertyForm(true);
   };

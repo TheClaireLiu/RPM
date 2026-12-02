@@ -1,10 +1,8 @@
 "use client";
 
 import { fetchData } from "@/utils/http";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, use } from "react";
 import { Room, ROOM_TP_ARRAY } from "@/types/room";
-import { Property } from "@/types/property";
 import LoadingSection from "@/components/common/LoadingSection";
 import Input from "@/components/common/Input";
 import Button from "@/components/common/Button";
@@ -12,22 +10,22 @@ import { showToast } from "@/components/common/Toast";
 import RentCards from "@/components/dashboard/RentCards";
 import FormBackdrop from "@/components/common/form/FormBackdrop";
 import CostForm from "@/components/property/CostForm";
-import { Cost } from "@/types/cost";
 import useAppStore from "@/stores/appStore";
 import LinkText from "@/components/common/LinkText";
 import SelectGroup from "@/components/common/SelectGroup";
 import usePropertyStore from "@/stores/propertyStore";
 
-export default function PropertyPage({
-  params,
-}: {
-  params: { propertyId: string };
-}) {
+export default function PropertyPage(
+  props: {
+    params: Promise<{ propertyId: string }>;
+  }
+) {
+  const params = use(props.params);
   const {t} = useAppStore();
   const {costs, rooms, curProperty} = usePropertyStore();
   const { propertyId } = params;
 
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
 
   // const fetchPropertyRooms = async () => {
   //   setLoading(true);

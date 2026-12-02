@@ -6,7 +6,7 @@ import { Tenant } from "@/types/tenant";
 interface TenantListProps {
   loading: boolean;
   tenants: Tenant[];
-  onEditClick: (tenant: any) => void;
+  onEditClick: (tenant: Tenant) => void;
   setCurrentTenant: (tenant: Tenant) => void;
 }
 

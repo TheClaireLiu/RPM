@@ -13,7 +13,6 @@ interface SelectGroupProps {
 }
 
 export default function SelectGroup({
-  label,
   options,
   value,
   handleSelect,

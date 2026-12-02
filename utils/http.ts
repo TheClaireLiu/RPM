@@ -7,7 +7,7 @@ export const fetchData = async ({
   body = {},
 }: FetchDataProp) => {
   try {
-    const option: any = {
+    const option: RequestInit = {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -26,11 +26,11 @@ export const fetchData = async ({
   }
 };
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 interface SendResponseProps {
   status: number,
-  response:any
+  response:unknown
 }
 
 export const sendResponse = (params: SendResponseProps) => {

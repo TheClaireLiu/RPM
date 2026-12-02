@@ -2,7 +2,7 @@ import Property from "@/models/property";
 import Room from "@/models/room";
 import Tenant from "@/models/tenant";
 import Rent from "@/models/rent";
-import {RENT_STATUS, PENDING, PAID, CANCELLED} from "@/types/rent";
+import {RENT_STATUS, PENDING, PAID} from "@/types/rent";
 import Cost from "@/models/cost";
 import { COST_TP_MAP } from "@/types/cost";
 
@@ -42,19 +42,18 @@ interface Stats {
 export const getStats = async ({ date, userId, propertyId }: Stats) => {
   const { currentYearMonth, nextYearMonth } = getCurrentYearMonth(date);
 
-  let properties;
-  const propertyQuery: any = {};
+  const propertyQuery: Record<string, unknown> = {};
   if (userId) {
     propertyQuery.user = userId;
   } else {
     propertyQuery._id = propertyId;
   }
-  properties = await Property.find(propertyQuery);
+  const properties = await Property.find(propertyQuery);
 
-  const roomsQuery: any = {};
-  const costQuery: any = {};
+  const roomsQuery: Record<string, unknown> = {};
+  const costQuery: Record<string, unknown> = {};
   if (userId) {
-    const propertyIds = properties.map((prop: any) => prop._id);
+    const propertyIds = properties.map((prop: { _id: unknown }) => prop._id);
     roomsQuery.property = { $in: propertyIds };
     costQuery.property = {$in:propertyIds};
   } else {
@@ -80,7 +79,7 @@ export const getStats = async ({ date, userId, propertyId }: Stats) => {
   const roomIds = roomsResult.map((room) => room._id);
   
   const tenants = await Tenant.find({ room: { $in: roomIds }, isCurrent: true });
-  const tenantMap:{[key:string]:any} = {};
+  const tenantMap:{[key:string]:unknown} = {};
     tenants.forEach(tenant=>{
       tenantMap[tenant.room] = tenant;
     });
@@ -100,7 +99,7 @@ export const getStats = async ({ date, userId, propertyId }: Stats) => {
   let totalRents = 0;
   let receivedRents = 0;
   let pendingRents = 0;
-  const pendingRentTenants:any[] = [];
+  const pendingRentTenants:{ tenant: unknown; amount: number }[] = [];
   rents.forEach((rent) => {
     const status = RENT_STATUS[rent.status] || rent.status;
     if (status === PAID) {

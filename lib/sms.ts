@@ -2,7 +2,13 @@ import HttpSms from 'httpsms';
 
 const client = new HttpSms(process.env.HTTPSMS_API_KEY||'');
 
-export const sendSMS = async (options:any) => {
+interface SmsOptions {
+  msg: string;
+  from: string;
+  to: string;
+}
+
+export const sendSMS = async (options:SmsOptions) => {
   client.messages.postSend({
     encrypted: false,
     content:   options.msg,

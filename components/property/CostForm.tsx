@@ -1,8 +1,8 @@
 "use client";
 import { fetchData } from "@/utils/http";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { showToast } from "@/components/common/Toast";
-import { EMPTY_PROPERTY, Property, PROPERTY_PTYPE_ARRAY } from "@/types/property";
+import { EMPTY_PROPERTY } from "@/types/property";
 import usePropertyStore from "@/stores/propertyStore";
 import Button from "@/components/common/Button";
 import Input from "@/components/common/Input";
@@ -13,8 +13,8 @@ import { Cost, COST_TP_ARRAY } from "@/types/cost";
 import useAppStore from "@/stores/appStore";
 
 interface PropertyFormProps {
-  propertyId: String;
-  showCostForm: Function;
+  propertyId: string;
+  showCostForm: (show: boolean) => void;
   cost?: Cost;
 }
 
@@ -26,9 +26,14 @@ export default function CostForm({
   const { fetchPropertyStats } = usePropertyStore();
   const {t} = useAppStore();
 
-  const [curCost, setCurCost] = useState<Cost>();
+  const [curCost, setCurCost] = useState<Cost | undefined>(cost);
 
-  useEffect(() => setCurCost(cost), [cost]);
+  // Reset the edited cost when the `cost` prop changes.
+  const [prevCost, setPrevCost] = useState(cost);
+  if (cost !== prevCost) {
+    setPrevCost(cost);
+    setCurCost(cost);
+  }
 
   const handleCostSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

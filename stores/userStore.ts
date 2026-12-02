@@ -9,9 +9,14 @@ interface User {
   password?: string;
 }
 
+interface LoginResult {
+  err?: string;
+  locale?: string;
+}
+
 interface UserState {
-  loginUser: any,
-  login: (user: User) => any,
+  loginUser: Partial<User>,
+  login: (user: User) => Promise<LoginResult>,
   fetchUser:() => void;
   logout:()=>void;
 }

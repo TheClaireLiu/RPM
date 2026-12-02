@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useAppStore from '@/stores/appStore';
@@ -11,8 +10,7 @@ export default function ForgotPassword() {
   const [message, setMessage] = useState('');
   const router = useRouter();
 
-  // @ts-ignore
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const response = await fetch('/api/sendemail', {

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const properties = await Property.find({user: verified.userId});
     const propertyIds = properties.map((property)=>property._id);
 
-    const propertyMap:{[key:string]:any} = {};
+    const propertyMap:{[key:string]:unknown} = {};
     properties.forEach(property => {
       propertyMap[property._id] = property;
     });
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const roomIds = roomsResult.map(room=>room._id);
 
     const tenants = await Tenant.find({room:{$in:roomIds}, isCurrent:true});
-    const tenantMap:{[key:string]:any} = {};
+    const tenantMap:{[key:string]:unknown} = {};
     tenants.forEach(tenant=>{
       tenantMap[tenant.room] = tenant;
     });

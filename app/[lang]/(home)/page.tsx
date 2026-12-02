@@ -11,6 +11,7 @@ export default function Home() {
       </section>
 
       <section className="product-analytics-container">
+        {/* eslint-disable-next-line @next/next/no-img-element -- external SVG; next/image does not optimize SVGs */}
         <img src="https://d9hhrg4mnvzow.cloudfront.net/templates.unbounce.com/o-saas/55cdb4b5-o-saas-product-shot.svg" alt="" />
         
         <section className="px-3">
