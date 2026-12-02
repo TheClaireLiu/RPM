@@ -1,7 +1,7 @@
 "use client";
 
 import { fetchData } from "@/utils/http";
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { Room, ROOM_TP_ARRAY } from "@/types/room";
 import { Property } from "@/types/property";
@@ -18,11 +18,12 @@ import LinkText from "@/components/common/LinkText";
 import SelectGroup from "@/components/common/SelectGroup";
 import usePropertyStore from "@/stores/propertyStore";
 
-export default function PropertyPage({
-  params,
-}: {
-  params: { propertyId: string };
-}) {
+export default function PropertyPage(
+  props: {
+    params: Promise<{ propertyId: string }>;
+  }
+) {
+  const params = use(props.params);
   const {t} = useAppStore();
   const {costs, rooms, curProperty} = usePropertyStore();
   const { propertyId } = params;

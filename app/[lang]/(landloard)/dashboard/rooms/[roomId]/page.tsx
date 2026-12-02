@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { fetchData } from "@/utils/http";
 import Input from "@/components/common/Input";
@@ -12,7 +12,8 @@ import LinkText from "@/components/common/LinkText";
 import FormBackdrop from "@/components/common/form/FormBackdrop";
 import { Tenant } from "@/types/tenant";
 
-export default function RoomPage({ params }: { params: { roomId: string } }) {
+export default function RoomPage(props: { params: Promise<{ roomId: string }> }) {
+  const params = use(props.params);
   const {t} = useAppStore();
   const { roomId } = params;
   const [loading, setLoading] = useState(false);
