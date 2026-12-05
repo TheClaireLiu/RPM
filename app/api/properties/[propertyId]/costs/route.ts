@@ -50,7 +50,8 @@ export async function POST(request: NextRequest, props:ParamsProps) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function PUT(request: NextRequest, props: ParamsProps) {
+  const { propertyId } = await props.params;
   const verified = decodeToken(request);
   if (!verified) {
     return NextResponse.json({ err: "Not Login" }, { status: 401 });
@@ -59,7 +60,11 @@ export async function PUT(request: NextRequest) {
   try {
     await connect();
     const { date, amount, tp, _id } = await request.json();
-    const updateCost = await Cost.findOne({ _id });
+    // Only the owner can update a cost, and only one that belongs to this property.
+    const updateCost = await Cost.findOne({ _id, property: propertyId, user: verified.userId });
+    if (!updateCost) {
+      return NextResponse.json({ err: "Cost not found" }, { status: 404 });
+    }
     updateCost.date = date;
     updateCost.amount = amount;
     updateCost.tp = tp;

@@ -9,10 +9,23 @@ interface ParamsProps {
   }>;
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest, props: ParamsProps) {
+  const { tenantId } = await props.params;
+
   const verified = decodeToken(request);
   if (!verified) {
     return NextResponse.json({ err: "Not Login" }, { status: 401 });
+  }
+
+  try {
+    await connect();
+    const tenant = await Tenant.findOne({ _id: tenantId, landlord: verified.userId });
+    if (!tenant) {
+      return NextResponse.json({ err: "Tenant not found" }, { status: 404 });
+    }
+    return NextResponse.json({ tenant }, { status: 200 });
+  } catch (err) {
+    return NextResponse.json({ err }, { status: 500 });
   }
 }
 
@@ -29,9 +42,13 @@ export async function PUT(request: NextRequest, props: ParamsProps) {
     await connect();
 
     const { name, startDate, endDate, deposit, isCurrent } = await request.json();
-    const tenant = await Tenant.findOne({ _id: tenantId });
+    // Only the landlord who owns this tenant can update it.
+    const tenant = await Tenant.findOne({ _id: tenantId, landlord: verified.userId });
+    if (!tenant) {
+      return NextResponse.json({ err: "Tenant not found" }, { status: 404 });
+    }
 
-    await Tenant.updateOne({isCurrent:true, room: tenant.room}, {$set:{isCurrent: false}});
+    await Tenant.updateOne({isCurrent:true, room: tenant.room, landlord: verified.userId}, {$set:{isCurrent: false}});
 
     //update tenant
     tenant.name = name;
