@@ -95,7 +95,11 @@ export async function PUT(request: NextRequest) {
 
     await connect();
 
-    await Property.updateOne({ _id }, { name, user: verified.userId });
+    // Filter by owner so a user cannot rename (or take over) someone else's property.
+    const result = await Property.updateOne({ _id, user: verified.userId }, { name });
+    if (result.matchedCount === 0) {
+      return NextResponse.json({ err: "Property not found" }, { status: 404 });
+    }
     return NextResponse.json({ msg: "updated" }, { status: 200 });
   } catch (err) {
     return NextResponse.json({ err }, { status: 500 });

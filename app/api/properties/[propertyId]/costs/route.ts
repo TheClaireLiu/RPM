@@ -3,6 +3,7 @@ import { OK, UNAUTHORIZED } from "@/constants/httpStatus";
 import connect from "@/config/db";
 import { decodeToken } from "@/utils/jwt";
 import Cost from "@/models/cost";
+import { findOwnedProperty } from "@/lib/ownership";
 
 interface ParamsProps {
   params: Promise<{
@@ -41,6 +42,9 @@ export async function POST(request: NextRequest, props:ParamsProps) {
 
   try {
     await connect();
+    if (!(await findOwnedProperty(params.propertyId, verified.userId))) {
+      return NextResponse.json({ err: "Property not found" }, { status: 404 });
+    }
     const newCost = new Cost({ amount, tp,  date, property: params.propertyId, user:verified.userId });
   
     await newCost.save();
@@ -50,7 +54,8 @@ export async function POST(request: NextRequest, props:ParamsProps) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function PUT(request: NextRequest, props: ParamsProps) {
+  const { propertyId } = await props.params;
   const verified = decodeToken(request);
   if (!verified) {
     return NextResponse.json({ err: "Not Login" }, { status: 401 });
@@ -59,7 +64,11 @@ export async function PUT(request: NextRequest) {
   try {
     await connect();
     const { date, amount, tp, _id } = await request.json();
-    const updateCost = await Cost.findOne({ _id });
+    // Only the owner can update a cost, and only one that belongs to this property.
+    const updateCost = await Cost.findOne({ _id, property: propertyId, user: verified.userId });
+    if (!updateCost) {
+      return NextResponse.json({ err: "Cost not found" }, { status: 404 });
+    }
     updateCost.date = date;
     updateCost.amount = amount;
     updateCost.tp = tp;

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { OK, UNAUTHORIZED } from "@/constants/httpStatus";
 import connect from "@/config/db";
 import { decodeToken } from "@/utils/jwt";
-import Property from "@/models/property";
+import { findOwnedProperty } from "@/lib/ownership";
 import {getStats} from "@/services/stats";
 
 interface ParamsProps {
@@ -20,6 +20,9 @@ export async function GET(request: NextRequest, props: ParamsProps) {
   }
   try {
     await connect();
+    if (!(await findOwnedProperty(propertyId, verified.userId))) {
+      return NextResponse.json({ err: "Property not found" }, { status: 404 });
+    }
     const date = request.nextUrl.searchParams.get("date") ||'';
     const stats = await getStats({ date, propertyId });
 
@@ -40,7 +43,10 @@ export async function PUT(request: NextRequest, props: ParamsProps) {
   try {
     await connect();
     const { name, ptype } = await request.json();
-    const property = await Property.findOne({ _id: propertyId });
+    const property = await findOwnedProperty(propertyId, verified.userId);
+    if (!property) {
+      return NextResponse.json({ err: "Property not found" }, { status: 404 });
+    }
     property.name = name;
     property.ptype = ptype;
     await property.save();

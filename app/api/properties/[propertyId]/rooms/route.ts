@@ -1,8 +1,8 @@
 import Room from "@/models/room";
-import Property from "@/models/property";
 import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
 import connect from "@/config/db";
+import { findOwnedProperty } from "@/lib/ownership";
 
 interface ParamsProps {
   params: Promise<{
@@ -22,7 +22,10 @@ export async function GET(request: NextRequest, props: ParamsProps) {
 
     await connect();
 
-    const property = await Property.findOne({ _id: propertyId });
+    const property = await findOwnedProperty(propertyId, verified.userId);
+    if (!property) {
+      return NextResponse.json({ err: "Property not found" }, { status: 404 });
+    }
     const rooms = await Room.find({ property: propertyId });
     
     return NextResponse.json({ property,rooms }, { status: 200 });
@@ -42,6 +45,10 @@ export async function POST(request: NextRequest, props: ParamsProps) {
   }
 
   await connect();
+
+  if (!(await findOwnedProperty(propertyId, verified.userId))) {
+    return NextResponse.json({ err: "Property not found" }, { status: 404 });
+  }
 
   const { name,tp } = await request.json();
   const newRoom = new Room({ name, tp, property: propertyId });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
 import Rent from "@/models/rent";
 import connect from "@/config/db";
+import { findOwnedRent } from "@/lib/ownership";
 
 interface ParamsProps {
   params: Promise<{
@@ -24,7 +25,7 @@ export async function PUT(request: NextRequest, props: ParamsProps) {
 
   try {
     await connect();
-    const foundRent = await Rent.findOne({ _id: rentId });
+    const foundRent = await findOwnedRent(rentId, verified.userId);
     if (!foundRent) {
       return NextResponse.json({ err: "Rent not found" }, { status: 404 });
     }
@@ -54,7 +55,7 @@ export async function DELETE(request: NextRequest, props: ParamsProps) {
 
   try {
     await connect();
-    const foundRent = await Rent.findOne({ _id: rentId });
+    const foundRent = await findOwnedRent(rentId, verified.userId);
     if (!foundRent) {
       return NextResponse.json({ err: "Rent not found" }, { status: 404 });
     }
