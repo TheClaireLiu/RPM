@@ -37,10 +37,9 @@ export default function CostForm({
 
   const handleCostSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Both create and update go to the same route; PUT identifies the cost by `_id` in the body.
     const method = curCost?._id ? "PUT" : "POST";
-    const url = curCost?._id
-      ? `/api/properties/${propertyId}/costs/${curCost?._id}`
-      : `/api/properties/${propertyId}/costs`;
+    const url = `/api/properties/${propertyId}/costs`;
     const { msg, err } = await fetchData({ url, method, body: curCost });
     showCostForm(false);
     showToast(err || msg);
