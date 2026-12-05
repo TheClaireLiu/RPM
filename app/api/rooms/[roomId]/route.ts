@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
-import Room from "@/models/room";
+import { findOwnedRoom } from "@/lib/ownership";
 import connect from "@/config/db";
 
 interface ParamsProps {
@@ -18,8 +18,11 @@ export async function GET(request: NextRequest, props: ParamsProps) {
   }
   try {
     await connect();
-    const room = await Room.findOne({ _id: roomId });
-    return NextResponse.json({ room }, { status: 200 });
+    const owned = await findOwnedRoom(roomId, verified.userId);
+    if (!owned) {
+      return NextResponse.json({ err: "Room not found" }, { status: 404 });
+    }
+    return NextResponse.json({ room: owned.room }, { status: 200 });
   } catch (err) {
     return NextResponse.json({ err }, { status: 500 });
   }
@@ -36,7 +39,11 @@ export async function PUT(request: NextRequest, props: ParamsProps) {
   try {
     await connect();
     const {name,tp} = await request.json();
-    const room = await Room.findOne({ _id: roomId });
+    const owned = await findOwnedRoom(roomId, verified.userId);
+    if (!owned) {
+      return NextResponse.json({ err: "Room not found" }, { status: 404 });
+    }
+    const { room } = owned;
     room.name = name;
     room.tp = tp;
     await room.save();

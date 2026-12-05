@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
 import Tenant from "@/models/tenant";
 import connect from "@/config/db";
+import { findOwnedTenant } from "@/lib/ownership";
 
 interface ParamsProps {
   params: Promise<{
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest, props: ParamsProps) {
 
   try {
     await connect();
-    const tenant = await Tenant.findOne({ _id: tenantId, landlord: verified.userId });
+    const tenant = await findOwnedTenant(tenantId, verified.userId);
     if (!tenant) {
       return NextResponse.json({ err: "Tenant not found" }, { status: 404 });
     }
@@ -43,7 +44,7 @@ export async function PUT(request: NextRequest, props: ParamsProps) {
 
     const { name, startDate, endDate, deposit, isCurrent } = await request.json();
     // Only the landlord who owns this tenant can update it.
-    const tenant = await Tenant.findOne({ _id: tenantId, landlord: verified.userId });
+    const tenant = await findOwnedTenant(tenantId, verified.userId);
     if (!tenant) {
       return NextResponse.json({ err: "Tenant not found" }, { status: 404 });
     }

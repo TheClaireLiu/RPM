@@ -3,6 +3,7 @@ import { OK, UNAUTHORIZED } from "@/constants/httpStatus";
 import connect from "@/config/db";
 import { decodeToken } from "@/utils/jwt";
 import Cost from "@/models/cost";
+import { findOwnedProperty } from "@/lib/ownership";
 
 interface ParamsProps {
   params: Promise<{
@@ -41,6 +42,9 @@ export async function POST(request: NextRequest, props:ParamsProps) {
 
   try {
     await connect();
+    if (!(await findOwnedProperty(params.propertyId, verified.userId))) {
+      return NextResponse.json({ err: "Property not found" }, { status: 404 });
+    }
     const newCost = new Cost({ amount, tp,  date, property: params.propertyId, user:verified.userId });
   
     await newCost.save();

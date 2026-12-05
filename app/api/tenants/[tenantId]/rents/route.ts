@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { decodeToken } from "@/utils/jwt";
 import Property from "@/models/property";
 import Room from "@/models/room";
-import Tenant from "@/models/tenant";
 import Rent from "@/models/rent";
 import { RENT_STATUS } from "@/types/rent";
 import connect from "@/config/db";
+import { findOwnedTenant } from "@/lib/ownership";
 
 interface ParamsProps {
   params: Promise<{
@@ -24,6 +24,10 @@ export async function GET(request: NextRequest, props: ParamsProps) {
 
   try {
     await connect();
+    const tenant = await findOwnedTenant(tenantId, verified.userId);
+    if (!tenant) {
+      return NextResponse.json({ err: "Tenant not found" }, { status: 404 });
+    }
     let rents = [];
     const rentsResult = await Rent.find({ tenant: tenantId }).sort({
       startDate: -1,
@@ -39,7 +43,6 @@ export async function GET(request: NextRequest, props: ParamsProps) {
       }
     });
 
-    const tenant = await Tenant.findOne({ _id: tenantId });
     const room = await Room.findOne({ _id: tenant.room });
     const property = await Property.findOne({ _id: room.property });
     return NextResponse.json(
@@ -63,7 +66,10 @@ export async function POST(request: NextRequest, props: ParamsProps) {
   try {
     await connect();
     const { amount, startDate, status } = await request.json();
-    const tenant = await Tenant.findOne({ _id: tenantId });
+    const tenant = await findOwnedTenant(tenantId, verified.userId);
+    if (!tenant) {
+      return NextResponse.json({ err: "Tenant not found" }, { status: 404 });
+    }
     const newRent = new Rent({
       amount,
       startDate,
